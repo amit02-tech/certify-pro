@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CertifyPro | College Certification Suites</title>
+    <!-- Modern Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;700&family=Great+Vibes&family=Cinzel:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+
+<body>
+    <!-- Secure Login Gateway -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="lock-icon">🔒</div>
+                <h2>CertifyPro Gateway</h2>
+                <p>Official Institutional Access Only</p>
+            </div>
+            <div class="form-group">
+                <label>Admin Username</label>
+                <input type="text" id="login-user" placeholder="Enter username...">
+            </div>
+            <div class="form-group">
+                <label>Access Key</label>
+                <input type="password" id="login-pass" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary btn-block" id="btn-login">Verify Credentials</button>
+            <p class="login-footer">© 2026 Academic Security Division</p>
+        </div>
+    </div>
+
+    <div class="layout hidden" id="main-app">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">CP</div>
+                <span>CertifyPro</span>
+            </div>
+            <div class="nav-groups">
+                <div class="nav-group">
+                    <label>Main</label>
+                    <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+                    <button class="nav-btn" data-view="upload">Data Center</button>
+                </div>
+                <div class="nav-group">
+                    <label>Design Studio</label>
+                    <button class="nav-btn" data-view="templates">Templates</button>
+                    <button class="nav-btn" data-view="editor">Editor</button>
+                </div>
+                <div class="nav-group">
+                    <label>Export</label>
+                    <button class="nav-btn" data-view="process">Batch Process</button>
+                </div>
+                <div class="nav-group">
+                    <label>Account</label>
+                    <button class="nav-btn" data-view="security">System Security</button>
+                </div>
+            </div>
+            <div class="nav-footer">
+                <div class="status-indicator">
+                    <div class="pulse"></div>
+                    System Ready
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top App Bar -->
+            <header class="app-bar">
+                <div class="breadcrumb">Workspace / Generate Certificates</div>
+                <div class="actions">
+                    <button class="btn btn-secondary">Help Guide</button>
+                    <button class="btn btn-primary" id="global-save">Save Project</button>
+                </div>
+            </header>
+
+            <div id="view-container">
+                <!-- Dashboard View -->
+                <section id="dashboard-view" class="view active">
+                    <div class="hero-banner">
+                        <h1>Welcome to CertifyPro</h1>
+                        <p>Generate verifiable academic credentials with one click.</p>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="label">Total Records</span>
+                            <span class="value" id="stat-records">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Template Selected</span>
+                            <span class="value" id="stat-template">Classic</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Status</span>
+                            <span class="value">Draft</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Upload View -->
+                <section id="upload-view" class="view">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Import Student Records</h2>
+                        </div>
+                        <div class="upload-container" id="drop-zone">
+                            <div class="icon-box">📁</div>
+                            <p>Select CSV file or drag here</p>
+                            <input type="file" id="csv-input" accept=".csv" hidden>
+                            <button class="btn btn-primary"
+                                onclick="document.getElementById('csv-input').click()">Choose File</button>
+                        </div>
+                        <div id="file-ready" class="hidden">
+                            <div class="data-table-wrapper">
+                                <table id="preview-table"></table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Templates View -->
+                <section id="templates-view" class="view">
+                    <div class="template-grid">
+                        <div class="template-card active" data-style="classic">
+                            <div class="template-thumb classic"></div>
+                            <div class="meta">
+                                <h3>Academic Classic</h3>
+                                <p>Formal, serif-based design for degrees.</p>
+                            </div>
+                        </div>
+                        <div class="template-card" data-style="modern">
+                            <div class="template-thumb modern"></div>
+                            <div class="meta">
+                                <h3>Tech Modern</h3>
+                                <p>Clean, sans-serif design for workshops.</p>
+                            </div>
+                        </div>
+                        <div class="template-card" data-style="minimal">
+                            <div class="template-thumb minimal"></div>
+                            <div class="meta">
+                                <h3>Minimalist</h3>
+                                <p>Sleek and professional for quick certs.</p>
+                            </div>
+                        </div>
+                        <div class="template-card" data-style="gold">
+                            <div class="template-thumb gold"></div>
+                            <div class="meta">
+                                <h3>Excellence Gold</h3>
+                                <p>Premium gold border for honorary awards.</p>
+                            </div>
+                        </div>
+                        <div class="template-card" data-style="custom">
+                            <div class="template-thumb custom"></div>
+                            <div class="meta">
+                                <h3>Custom Upload</h3>
+                                <p>Use your own background image.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Editor View -->
+                <section id="editor-view" class="view">
+                    <div class="editor-layout">
+                        <div class="editor-controls">
+                            <div class="control-section">
+                                <h3>Typography & Position</h3>
+                                <div class="form-group">
+                                    <div class="flex-between"
+                                        style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                        <label style="margin-bottom:0;">Previewing Student</label>
+                                        <div class="nav-arrows">
+                                            <button class="btn btn-sm btn-secondary" id="btn-prev-student">←</button>
+                                            <span id="current-student-idx">1</span> / <span
+                                                class="total-students-count">0</span>
+                                            <button class="btn btn-sm btn-secondary" id="btn-next-student">→</button>
+                                        </div>
+                                    </div>
+                                    <input type="text" id="disp-preview-name" disabled
+                                        style="background: #f1f5f9; font-weight: 700;">
+                                </div>
+                                <div class="form-group">
+                                    <label>Name Font Style</label>
+                                    <select id="inp-font-family">
+                                        <option value="'Inter', sans-serif">Modern Sans (Inter)</option>
+                                        <option value="'Crimson Pro', serif">Academic Serif (Crimson)</option>
+                                        <option value="'Playfair Display', serif">Elegant Serif (Playfair)</option>
+                                        <option value="'Montserrat', sans-serif">Bold Sans (Montserrat)</option>
+                                        <option value="'Cinzel', serif">Classic Roman (Cinzel)</option>
+                                        <option value="'Great Vibes', cursive">Signature Script</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Name Font Size</label>
+                                    <input type="range" id="inp-font-size" min="20" max="120" value="48">
+                                </div>
+                                <div class="form-group">
+                                    <label>Name Vertical Position (Y)</label>
+                                    <input type="range" id="inp-name-y" min="0" max="100" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label>Name Horizontal Position (X)</label>
+                                    <input type="range" id="inp-name-x" min="0" max="100" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label>Smart Alignment</label>
+                                    <div class="flex-gap" style="display:flex; gap: 0.5rem;">
+                                        <button class="btn btn-sm btn-secondary" style="flex:1;" id="btn-align-h">Center
+                                            Horizontal</button>
+                                        <button class="btn btn-sm btn-secondary" style="flex:1;" id="btn-align-v">Center
+                                            Vertical</button>
+                                    </div>
+                                    <button class="btn btn-sm btn-primary" style="width:100%; margin-top:0.5rem;"
+                                        id="btn-align-auto">Auto-Center Both</button>
+                                </div>
+                                <div class="form-group">
+                                    <label>Font Color</label>
+                                    <input type="color" id="inp-font-color" value="#1e3a8a">
+                                </div>
+                            </div>
+                            <div class="control-section">
+                                <h3>Visibility Toggles</h3>
+                                <div class="layer-toggles">
+                                    <div class="checkbox-group">
+                                        <input type="checkbox" id="vis-header" checked>
+                                        <label for="vis-header">Show College Header</label>
+                                    </div>
+                                    <div class="checkbox-group">
+                                        <input type="checkbox" id="vis-title" checked>
+                                        <label for="vis-title">Show "Certificate" Title</label>
+                                    </div>
+                                    <div class="checkbox-group">
+                                        <input type="checkbox" id="vis-content" checked>
+                                        <label for="vis-content">Show Descriptive Text</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="control-section">
+                                <h3>Branding & Background</h3>
+                                <div class="form-group">
+                                    <label>Template Background</label>
+                                    <input type="file" id="inp-bg-upload" accept="image/*">
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="chk-qr" checked>
+                                    <label for="chk-qr">Enable QR Verification</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="canvas-mount">
+                            <div id="certificate-target" class="cert-canvas style-classic">
+                                <div class="border-decoration"></div>
+                                <div class="cert-body">
+                                    <div class="cert-header draggable"
+                                        style="top: 10%; left: 50%; transform: translateX(-50%);">
+                                        <div class="logo-placeholder" id="cert-logo-box">Logo</div>
+                                        <h4 id="disp-college">UNIVERSITY OF EXCELLENCE</h4>
+                                    </div>
+                                    <div class="cert-title draggable"
+                                        style="top: 30%; left: 50%; transform: translateX(-50%);">
+                                        <h1>Certificate</h1>
+                                        <h3>OF ACHIEVEMENT</h3>
+                                    </div>
+                                    <div class="cert-content draggable"
+                                        style="top: 50%; left: 50%; transform: translateX(-50%);">
+                                        <p>This is to certify that</p>
+                                        <h2 id="disp-name">STUDENT NAME</h2>
+                                        <p>has distinguished themselves by completing</p>
+                                        <h4 id="disp-event">THE ANNUAL HACKATHON CELEBRATION</h4>
+                                        <p class="award-date">Dated: <span id="disp-date">17th Jan 2026</span></p>
+                                    </div>
+                                    <div class="cert-footer">
+                                        <div class="signature draggable" style="bottom: 10%; left: 15%;">
+                                            <div class="sig-line"></div>
+                                            <p id="disp-signatory">Dr. Robert Miller</p>
+                                            <p class="role" id="disp-role">Dean of Academics</p>
+                                        </div>
+                                        <div id="qr-code-box" class="qr-container draggable"
+                                            style="bottom: 10%; left: 45%;"></div>
+                                        <div class="seal draggable" style="bottom: 10%; right: 10%;">
+                                            <div class="seal-inner">OFFICIAL</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Process View -->
+                <section id="process-view" class="view">
+                    <div class="process-card card">
+                        <h2>Batch Generation</h2>
+                        <div class="process-stats">
+                            <div class="stat">
+                                <span class="num" id="proc-total">0</span>
+                                <span class="lab">To Process</span>
+                            </div>
+                            <div class="stat">
+                                <span class="num">PDF</span>
+                                <span class="lab">Format</span>
+                            </div>
+                        </div>
+                        <div class="process-actions">
+                            <button class="btn btn-xl btn-secondary" id="btn-preview-batch">Preview All Gallery</button>
+                            <button class="btn btn-xl btn-primary" id="start-process">Generate & Download (ZIP)</button>
+                        </div>
+
+                        <div id="batch-review-gallery" class="hidden">
+                            <div class="gallery-header">
+                                <h3>Batch Verification Gallery</h3>
+                                <p>Review all certificates to ensure text alignment and quality.</p>
+                            </div>
+                            <div class="gallery-grid" id="gallery-target">
+                                <!-- Individual certificate previews will load here -->
+                            </div>
+                        </div>
+
+                        <div id="progress-area" class="hidden">
+                            <div class="progress-info">
+                                <span id="proc-filename">Processing...</span>
+                                <span id="proc-percent">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="fill" id="proc-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- Security View -->
+                <section id="security-view" class="view">
+                    <div class="card" style="max-width: 500px; margin: 0 auto;">
+                        <div class="card-header">
+                            <h2>Security Settings</h2>
+                            <p>Update your administrator access credentials.</p>
+                        </div>
+                        <div class="security-form" style="margin-top: 2rem;">
+                            <div class="form-group">
+                                <label>Current Access Key</label>
+                                <input type="password" id="sec-old-pass" placeholder="Enter current key...">
+                            </div>
+                            <div class="form-group">
+                                <label>New Access Key</label>
+                                <input type="password" id="sec-new-pass" placeholder="Enter new key...">
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Access Key</label>
+                                <input type="password" id="sec-confirm-pass" placeholder="Confirm new key...">
+                            </div>
+                            <button class="btn btn-primary btn-block" id="btn-update-pass"
+                                style="margin-top: 1rem;">Update Access Key</button>
+                            <div id="sec-msg" style="margin-top: 1rem; font-size: 0.85rem; text-align: center;"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
